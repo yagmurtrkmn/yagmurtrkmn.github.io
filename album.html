@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Album | Yağmur Türkmen</title>
+  <link rel="stylesheet" href="style.css">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("theme");
+        if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <nav>
+      <a class="brand" href="./">Yağmur Türkmen</a>
+      <div class="nav-links"><a href="./">&larr; Home</a></div>
+    </nav>
+  </header>
+
+  <main>
+    <section class="album">
+      <h1>Album</h1>
+      <p class="album-note">all my friends who mean so much to me.</p>
+      <div id="album-grid" class="album-grid"></div>
+    </section>
+  </main>
+
+  <div id="lightbox" class="lightbox" hidden>
+    <button type="button" class="lb-close" aria-label="Close">&times;</button>
+    <button type="button" class="lb-prev" aria-label="Previous">&lsaquo;</button>
+    <img alt="">
+    <button type="button" class="lb-next" aria-label="Next">&rsaquo;</button>
+  </div>
+
+  <!-- Photo IDs from the Google Drive folder. Regenerate with: python3 tools/update_album.py -->
+  <script id="album-photos" type="application/json">
+["1E0ogq9OVjrgQx5nI6sluGiPnLJLMTlcs", "1zyNf0dEJ_egcn3fPBnyIlC6hj8OLcFM9", "1-AVQPqFWbd8btiiJd7xqIqo47QKLSj4y", "1iTEq6oRoEFwFKhB21H9jbi2N249_hCX4", "1XA9ygzAK4kf3NWvRKCKKJm9LXFIn6Rpp"]
+  </script>
+  <script>
+    (function () {
+      var ids = JSON.parse(document.getElementById("album-photos").textContent);
+      var grid = document.getElementById("album-grid");
+      var lb = document.getElementById("lightbox");
+      var big = lb.querySelector("img");
+      var current = 0;
+
+      function url(id, w) { return "https://lh3.googleusercontent.com/d/" + id + "=w" + w; }
+
+      ids.forEach(function (id, i) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "album-item";
+        b.setAttribute("aria-label", "Open photo " + (i + 1));
+        var img = document.createElement("img");
+        img.src = url(id, 600);
+        img.alt = "";
+        img.loading = "lazy";
+        b.appendChild(img);
+        b.addEventListener("click", function () { show(i); });
+        grid.appendChild(b);
+      });
+
+      function show(i) {
+        current = (i + ids.length) % ids.length;
+        big.src = url(ids[current], 1800);
+        lb.hidden = false;
+      }
+      function close() { lb.hidden = true; big.removeAttribute("src"); }
+
+      lb.querySelector(".lb-close").addEventListener("click", close);
+      lb.querySelector(".lb-prev").addEventListener("click", function () { show(current - 1); });
+      lb.querySelector(".lb-next").addEventListener("click", function () { show(current + 1); });
+      lb.addEventListener("click", function (e) { if (e.target === lb) close(); });
+      document.addEventListener("keydown", function (e) {
+        if (lb.hidden) return;
+        if (e.key === "Escape") close();
+        if (e.key === "ArrowLeft") show(current - 1);
+        if (e.key === "ArrowRight") show(current + 1);
+      });
+      if (ids.length < 2) { lb.querySelector(".lb-prev").hidden = true; lb.querySelector(".lb-next").hidden = true; }
+    })();
+  </script>
+</body>
+</html>
